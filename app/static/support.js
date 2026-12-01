@@ -236,9 +236,10 @@ function initSupportFlow() {
   const state = { payload: null, submissionId: null, unresolved: false };
   let busy = false;
 
-  function say(text, good = false) {
+  // tone: true for success, "info" for progress messages, otherwise an error or notice.
+  function say(text, tone = false) {
     status.textContent = text;
-    status.className = good ? "ok" : "";
+    status.className = tone === true ? "ok" : tone || "";
   }
   function show(step) {
     form.hidden = step !== "form";
@@ -291,7 +292,7 @@ function initSupportFlow() {
     }
     busy = true;
     send.disabled = edit.disabled = true;
-    say("Please wait…");
+    say("Please wait…", "info");
     let result;
     try {
       result = await sendSupport(state);

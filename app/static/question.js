@@ -501,7 +501,7 @@ function initQuestionFlow() {
   async function showSource(source) {
     const token = ++ui.sourceToken;
     el.sourceView.hidden = true;
-    say("Opening the source…");
+    say("Opening the source…", "info");
     const result = await askLoadSource(source.ref);
     if (token !== ui.sourceToken) return; // closed, replaced or a new question was asked
     if (result.outcome === "redirect") return endSession();
@@ -578,7 +578,7 @@ function initQuestionFlow() {
     ui.asked = built.question;
     ui.busy = true;
     refreshControls();
-    say("Looking in the guides…");
+    say("Looking in the guides…", "info");
     let outcome;
     try {
       outcome = await askSubmitQuestion(built.question);

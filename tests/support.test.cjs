@@ -555,6 +555,23 @@ test("review step: consent is required and the Edit button clears it", async () 
   assert.equal(p.elements["#support-consent"].checked, false); // fresh consent required
 });
 
+test("progress messages use the info tone, so they are not shown like errors", async () => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const p = fakePage({
+    "POST /v1/escalations/submission-ids": [gate.then(() => reply(503, { error: { code: "SERVICE_BUSY", message: "Busy." } }))],
+  });
+  await toReview(p);
+  p.elements["#support-consent"].checked = true;
+  const sending = p.fire("#support-send", "click");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(p.elements["#support-status"].textContent, "Please wait…");
+  assert.equal(p.elements["#support-status"].className, "info");
+  release();
+  await sending;
+  assert.equal(p.elements["#support-status"].className, "");
+});
+
 test("Try again is reset to Send to support when returning through Edit and review", async () => {
   const p = fakePage({
     "POST /v1/escalations/submission-ids": [reply(503, { error: { code: "SERVICE_BUSY", message: "Busy." } })],

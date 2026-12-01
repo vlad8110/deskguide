@@ -19,7 +19,7 @@
       <a href="/" class="brand">DeskGuide</a>
       <span>Local alpha workspace</span>
     </header>
-    <main{% if account and account['role'] == 'agent' %} class="wide"{% endif %}>
+    <main{% if account and account['role'] == 'agent' %} class="wide"{% elif account and account['role'] == 'customer' %} class="roomy"{% endif %}>
       {% if account %}
         <p class="eyebrow">YOUR WORKSPACE</p>
         <h1>Welcome, {{ account['username'] }}</h1>
