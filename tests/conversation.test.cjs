@@ -538,6 +538,20 @@ test("the list shows each request and the screen stays hidden elements correct",
   assert.equal(page.el("status").textContent, "");
 });
 
+test("customer request-list loading is info, not an error", async () => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const page = await openPage({
+    [LIST]: [() => gate.then(() => reply(200, { items: [summary(1)] }))],
+  });
+  assert.equal(page.el("status").textContent, "Loading your requests…");
+  assert.equal(page.el("status").className, "info");
+  release();
+  await settle();
+  assert.equal(page.el("status").textContent, "");
+  assert.equal(page.el("status").className, "");
+});
+
 test("loading the conversation shows an info message, then clears it", async () => {
   let release;
   const gate = new Promise((resolve) => (release = resolve));
