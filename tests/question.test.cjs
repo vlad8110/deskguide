@@ -639,6 +639,18 @@ test("a question with no supported answer explains why and still offers feedback
   }
 });
 
+test("the waiting message while a question is answered uses the info tone", async () => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const page = await openPage({ [ASK]: [() => gate.then(() => reply(200, unanswered("unsupported", "no_support")))] });
+  const asking = page.ask("Why can't I log in?");
+  await settle();
+  assert.equal(page.el("status").textContent, "Looking in the guides…");
+  assert.equal(page.el("status").className, "info");
+  release();
+  await asking;
+});
+
 test("headlines tell an unavailable service apart from an unsupported question", async () => {
   const down = await openPage({ [ASK]: [reply(200, unanswered("temporarily_unavailable", "provider_failure"))] });
   await down.ask("q");

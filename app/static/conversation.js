@@ -388,9 +388,10 @@ function initConversationFlow() {
   };
   const locked = () => Boolean(ui.reply?.unresolved);
 
-  function say(text, good = false) {
+  // tone: true for success, "info" for progress messages, otherwise an error or notice.
+  function say(text, tone = false) {
     el.status.textContent = text;
-    el.status.className = good ? "ok" : "";
+    el.status.className = tone === true ? "ok" : tone || "";
   }
   function refreshControls() {
     const frozen = locked() || ui.busy;
@@ -541,7 +542,7 @@ function initConversationFlow() {
       el.replyInput.value = ui.drafts.get(requestId) ?? "";
       applyReplyVisibility();
     }
-    say("Loading the conversation…");
+    say("Loading the conversation…", "info");
     setBusy(true);
     let result;
     try {
@@ -563,7 +564,7 @@ function initConversationFlow() {
       return;
     }
     const shown = ui.detail;
-    say("Checking for new messages…");
+    say("Checking for new messages…", "info");
     setBusy(true);
     let result;
     try {
@@ -607,7 +608,7 @@ function initConversationFlow() {
   el.send.addEventListener("click", async () => {
     if (ui.busy || !ui.reply) return;
     const reply = ui.reply;
-    say("Please wait…");
+    say("Please wait…", "info");
     setBusy(true);
     let result;
     try {
@@ -643,7 +644,7 @@ function initConversationFlow() {
       ui.reviewing = false;
       ui.needsReload = true;
       applyReplyVisibility();
-      say("Reloading the conversation…");
+      say("Reloading the conversation…", "info");
       setBusy(true);
       let reloaded;
       try {

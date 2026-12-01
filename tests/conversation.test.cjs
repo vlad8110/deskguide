@@ -538,6 +538,23 @@ test("the list shows each request and the screen stays hidden elements correct",
   assert.equal(page.el("status").textContent, "");
 });
 
+test("loading the conversation shows an info message, then clears it", async () => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const page = await openPage({
+    [LIST]: [reply(200, { items: [summary(1, "waiting_for_customer", 4)] })],
+    [DETAIL(1)]: [() => gate.then(() => reply(200, waitingDetail(4)))],
+  });
+  const opening = page.click(page.openButtons()[0]);
+  await settle();
+  assert.equal(page.el("status").textContent, "Loading the conversation…");
+  assert.equal(page.el("status").className, "info");
+  release();
+  await opening;
+  assert.equal(page.el("status").textContent, "");
+  assert.equal(page.el("status").className, "");
+});
+
 test("an empty list says so and a failed load offers a retry, never an empty list", async () => {
   const empty = await openPage({ [LIST]: [reply(200, { items: [] })] });
   assert.equal(empty.el("empty").hidden, false);
