@@ -452,7 +452,7 @@ function initConversationFlow() {
     el.retry.hidden = true;
     el.empty.hidden = true;
     el.list.replaceChildren();
-    say(note || "Loading your requests…");
+    say(note || "Loading your requests…", "info");
     setBusy(true);
     let result;
     try {
