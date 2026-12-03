@@ -114,6 +114,11 @@ def test_home_and_browser_assets(client, sign_in):
     assert client.get("/static/workspace.js").status_code == 200
     assert client.get("/static/workspace.css").status_code == 200
     html = response.get_data(as_text=True)
+    assert 'src="/static/brand/deskguide-reverse.svg"' in html
+    assert 'href="/static/brand/deskguide-icon.svg"' in html
+    for filename in ("deskguide.svg", "deskguide-reverse.svg", "deskguide-icon.svg"):
+        asset = client.get(f"/static/brand/{filename}")
+        assert asset.status_code == 200 and asset.mimetype == "image/svg+xml"
     shared = html.index('src="/static/request.js"')
     for consumer in ("support.js", "conversation.js"):
         assert shared < html.index(f'src="/static/{consumer}"')
