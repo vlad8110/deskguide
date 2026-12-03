@@ -1,5 +1,10 @@
 # DeskGuide
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/static/brand/deskguide-reverse.svg">
+  <img alt="DeskGuide Open Guide logo" src="app/static/brand/deskguide.svg" width="268">
+</picture>
+
 DeskGuide is Team 4’s CMSC 495 capstone project: a browser application for customer-support questions using fictional workplace documents and links to supporting sources.
 
 **Unit 5 alpha:** Use the [tested revision `c34f414`](https://github.com/vlad8110/deskguide/tree/c34f414b2d235e32b50cdb094cd702fc7c1f8d6d) for grading. Start with [Run locally](#run-locally), then follow [Run the AI demo](#run-the-ai-demo) if you have an authorized Cohere evaluation key. [Project checks passed](https://github.com/vlad8110/deskguide/actions/runs/44179913048) for this revision. The [November 17 Render deployment](https://dashboard.render.com/web/srv-dbplie0u01pc73dnfrt0/deploys/dep-dbuceig8v5cc738mh3jg) recorded `c34f414` going live. See the [local Cohere acceptance record](#local-cohere-acceptance-record) for the live provider results.

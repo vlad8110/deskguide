@@ -6,6 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>DeskGuide</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='brand/deskguide-icon.svg') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}" />
     <script src="{{ url_for('static', filename='workspace.js') }}" defer></script>
     <script src="{{ url_for('static', filename='request.js') }}" defer></script>
@@ -16,7 +17,10 @@
   </head>
   <body>
     <header>
-      <a href="/" class="brand">DeskGuide</a>
+      <a href="/" class="brand">
+        <img src="{{ url_for('static', filename='brand/deskguide-reverse.svg') }}"
+          alt="DeskGuide" width="359" height="96" />
+      </a>
       <span>Local alpha workspace</span>
     </header>
     <main{% if account and account['role'] == 'agent' %} class="wide"{% elif account and account['role'] == 'customer' %} class="roomy"{% endif %}>

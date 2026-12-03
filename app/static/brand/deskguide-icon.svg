@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">DeskGuide</title>
+  <rect width="96" height="96" rx="18" fill="#132942"/>
+  <g transform="translate(9.6 9.6) scale(.8)">
+    <path fill="#FFFFFF" fill-rule="evenodd" d="M11 18H30Q39 18 45 25V79Q39 72 30 72H11Q6 72 6 67V23Q6 18 11 18Z M16 33V39H35V33H16Z M16 46V52H29V46H16Z"/>
+    <path fill="#91BED4" fill-rule="evenodd" d="M52 25Q58 18 67 18H85Q90 18 90 23V67Q90 72 85 72H67Q58 72 52 79V25Z M65 29V54L71 50L77 54V29H65Z"/>
+  </g>
+</svg>
