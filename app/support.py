@@ -16,6 +16,7 @@ from .access import current_access, require_roles
 from .clock import now, timestamp
 from .db import get_db
 from .errors import CONTRACT_VERSION, ApiError
+from .retention import run_daily_cleanup
 
 bp = Blueprint("support", __name__, url_prefix="/v1/escalations")
 REASONS = (
@@ -610,14 +611,14 @@ def customer_request_details(request_id):
     return _envelope(**result)
 
 
-@click.command("cleanup-support")
-@with_appcontext
-def cleanup_support_command():
+def purge_expired_support():
     """Purge expired unused IDs and resolved support after its retention period."""
-    with _transaction() as connection:
+    cutoff = now()
+    with get_db() as connection:
+        connection.execute("BEGIN IMMEDIATE")
         expired = connection.execute(
             "SELECT request_id,submission_id FROM support_requests WHERE state='resolved' AND resolved_at<=?",
-            (now() - RETENTION,),
+            (cutoff - RETENTION,),
         ).fetchall()
         for row in expired:
             rid = row["request_id"]
@@ -637,11 +638,25 @@ def cleanup_support_command():
             )
         unused = connection.execute(
             "DELETE FROM submission_registrations WHERE state!='completed' AND expires_at<=? AND NOT EXISTS (SELECT 1 FROM support_requests r WHERE r.submission_id=submission_registrations.submission_id)",
-            (now(),),
+            (cutoff,),
         ).rowcount
-    click.echo(
-        f"Removed {len(expired)} expired resolved requests and {unused} unused registrations."
-    )
+    return len(expired), unused
+
+
+def _support_cleanup_summary():
+    expired, unused = purge_expired_support()
+    return f"{expired} expired resolved requests and {unused} unused registrations"
+
+
+def run_support_cleanup(app, stop, logger):
+    run_daily_cleanup(app, stop, logger, "Support cleanup", _support_cleanup_summary)
+
+
+@click.command("cleanup-support")
+@with_appcontext
+def cleanup_support_command():
+    """Purge expired unused IDs and resolved support after its retention period."""
+    click.echo(f"Removed {_support_cleanup_summary()}.")
 
 
 def init_app(app):

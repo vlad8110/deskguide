@@ -62,7 +62,7 @@ Use the established local profile when starting Flask locally. Back up an existi
 
 [C5](agent-support.md) adds migration 3 for agent messages/audit and C4 reply ordering; run all pending migrations before using the current revision. The new owning-customer detail endpoint `GET /v1/escalations/requests/{request_id}` returns state/version and visible messages for the reply screen. It omits internal resolution notes.
 
-Open requests and their receipts are retained. Resolved requests become inaccessible through C4 after 30 days. `cleanup-support` atomically purges expired resolved requests, replies and receipts, then expired unused registrations. Inquiry deletion sets the optional support inquiry reference to null without deleting support. Schedule cleanup daily in a deployment; no scheduler or backup-deletion automation is installed by this change. The command does not delete open requests or their completed receipts.
+Open requests and their receipts are retained. Resolved requests become inaccessible through C4 after 30 days. The Gunicorn worker purges expired resolved requests, replies, receipts and unused registrations atomically at startup and every 24 hours. It retries database errors after five minutes. The `cleanup-support` command runs the same purge on demand. Inquiry deletion sets the optional support inquiry reference to null. Render disk snapshots follow their own retention schedule.
 
 ## Review and remaining work
 
