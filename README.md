@@ -13,6 +13,8 @@ The application includes the customer question and support screens, [inquiry coo
 
 For screen-by-screen guidance, see the [customer and agent user manual](docs/user-manual.md). See the [inquiry API](docs/inquiry-coordinator.md), [support API](docs/support-backend.md), and [agent API](docs/agent-support.md) for request and response contracts.
 
+The Unit 8 test evidence includes [Python backend coverage on `d35e227`](docs/unit-8/python-coverage.md) and the [historical local benchmark on `c34f414` with a simulated provider](docs/unit-8/historical-local-benchmark.md).
+
 ## Team
 
 | Member | Role | Responsibility |
