@@ -3,20 +3,22 @@
 from threading import Event, Thread
 
 from app.feedback import run_inquiry_cleanup
+from app.support import run_support_cleanup
 
 
 def post_worker_init(worker):
     # Render uses one Gunicorn worker with several request threads.
-    worker.inquiry_cleanup_stop = Event()
-    Thread(
-        target=run_inquiry_cleanup,
-        args=(worker.wsgi, worker.inquiry_cleanup_stop, worker.log),
-        name="inquiry-cleanup",
-        daemon=True,
-    ).start()
+    worker.retention_cleanup_stop = Event()
+    for cleanup in (run_inquiry_cleanup, run_support_cleanup):
+        Thread(
+            target=cleanup,
+            args=(worker.wsgi, worker.retention_cleanup_stop, worker.log),
+            name=cleanup.__name__,
+            daemon=True,
+        ).start()
 
 
 def worker_exit(server, worker):
-    stop = getattr(worker, "inquiry_cleanup_stop", None)
+    stop = getattr(worker, "retention_cleanup_stop", None)
     if stop is not None:
         stop.set()
