@@ -48,7 +48,7 @@ Hanlin confirmed the reconciliation in [the coordination response](https://githu
 
 Migration `003_agent_workflow.sql` adds agent messages, content-free state events, reply ordering and queue indexes. Existing version-1/version-2 records are preserved; legacy replies have no invented event/version history. Back up an existing database, then run the established `migrate-db` command before starting this revision. The working database is not automatically upgraded by development.
 
-Agent and customer detail/list routes hide resolved records after 30 days. `cleanup-support` cascades their agent messages/events when purging the request, along with the existing C4 cleanup. No scheduler or backup-deletion automation is installed here.
+Agent and customer detail/list routes hide resolved records after 30 days. The scheduled support purge and the `cleanup-support` command both cascade their agent messages and events when purging a request.
 
 Hanlin connects the agent queue/detail/claim/transition controls and the customer detail/reply screen. David reviews role/privacy, concurrent claims and updates, C4/C5 races, rollback and retention. Browser views, notifications, production capacity, provider integration and final peer acceptance remain pending. The local tests use actual C4/C5 endpoints with fictional SQLite data, not a live production workload.
 

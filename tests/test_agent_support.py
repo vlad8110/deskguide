@@ -602,6 +602,55 @@ def test_retention_hides_all_views_and_cleanup_cascades_messages_and_audit(
             assert get_db().execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
 
 
+def test_scheduled_support_purge_retries_and_removes_expired_records(
+    app, waiting, new_request, clock, monkeypatch
+):
+    expired_next_day, agent = waiting
+    assert transition(agent, expired_next_day, "in_review", 4).status_code == 200
+    assert (
+        transition(
+            agent, expired_next_day, "resolved", 5, resolution_note="Done"
+        ).status_code
+        == 200
+    )
+    open_request = new_request()
+    clock[0] += support.RETENTION - 86400
+    purge = support.purge_expired_support
+    waits = []
+    remaining = []
+
+    def fail_once():
+        if not waits:
+            raise sqlite3.OperationalError("temporary lock")
+        return purge()
+
+    class Schedule:
+        def is_set(self):
+            return len(waits) == 3
+
+        def wait(self, seconds):
+            waits.append(seconds)
+            with app.app_context():
+                remaining.append(
+                    {
+                        row[0]
+                        for row in get_db().execute(
+                            "SELECT request_id FROM support_requests"
+                        )
+                    }
+                )
+            clock[0] += seconds
+
+    monkeypatch.setattr(support, "purge_expired_support", fail_once)
+    support.run_support_cleanup(app, Schedule(), app.logger)
+    assert waits == [300, 86400, 86400]
+    assert remaining == [
+        {expired_next_day, open_request},
+        {expired_next_day, open_request},
+        {open_request},
+    ]
+
+
 def test_confirmed_c5_error_precedence_and_hidden_ownership(app, owned, api_factory):
     rid, owner = owned
     other = api_factory("agent-two")

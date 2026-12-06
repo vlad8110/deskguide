@@ -1,6 +1,5 @@
 """C6a customer feedback for retained inquiries."""
 
-import sqlite3
 import unicodedata
 from uuid import UUID, uuid4
 
@@ -12,6 +11,7 @@ from .access import current_access, require_roles
 from .clock import now
 from .db import get_db
 from .errors import CONTRACT_VERSION, ApiError
+from .retention import run_daily_cleanup
 
 bp = Blueprint("feedback", __name__, url_prefix="/v1/feedback")
 COMMON_CATEGORIES = ("unclear", "other")
@@ -127,18 +127,13 @@ def purge_expired_inquiries():
 
 
 def run_inquiry_cleanup(app, stop, logger):
-    """Catch up on startup, then purge daily while the worker is running."""
-    while not stop.is_set():
-        try:
-            with app.app_context():
-                removed = purge_expired_inquiries()
-        except sqlite3.Error:
-            logger.exception("Inquiry cleanup failed. Retrying in five minutes.")
-            delay = 5 * 60
-        else:
-            logger.info("Inquiry cleanup removed %d expired records.", removed)
-            delay = 24 * 60 * 60
-        stop.wait(delay)
+    run_daily_cleanup(
+        app,
+        stop,
+        logger,
+        "Inquiry cleanup",
+        lambda: f"{purge_expired_inquiries()} expired records",
+    )
 
 
 @click.command("cleanup-inquiries")
